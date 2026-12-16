@@ -18,19 +18,19 @@ if (!cookie) {
 const cookieHeader = cookie.split(';')[0];
 const me = await (await fetch(`${BASE}/api/me`, { headers: { Cookie: cookieHeader } })).json().catch(() => ({}));
 console.log('vendor:', me?.data?.email || j?.user?.email);
-const IMG = 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=900&q=80';
+// Each item gets a photo that matches its name/category.
 const items = [
-  ['Margherita Blast', 'Classic Pizzas', 'San Marzano tomato, fior di latte mozzarella, basil.', 12.99, 'Dhaka — Dhanmondi'],
-  ['Garden Veggie Supreme', 'Vegetarian Pizzas', 'Capsicum, mushroom, onion, sweet corn & olives.', 13.99, 'Dhaka — Uttara'],
-  ['Pepperoni Feast', 'Meat Lovers', 'Double pepperoni, mozzarella, oregano.', 16.99, 'Dhaka — Mirpur'],
-  ['Truffle Gourmet Melt', 'Specialty / Gourmet Pizzas', 'Truffle oil, wild mushrooms, parmesan.', 19.99, 'Dhaka — Gulshan'],
-  ['Cheesy Garlic Bites', 'Sides & Appetizers', 'Golden bites with garlic butter dip.', 6.99, 'Dhaka — Dhanmondi'],
-  ['Choco Lava Cake', 'Beverages & Desserts', 'Warm chocolate lava cake + coke combo.', 8.99, 'Dhaka — Mirpur'],
+  ['Margherita Blast', 'Classic Pizzas', 'San Marzano tomato, fior di latte mozzarella, basil.', 12.99, 'Dhaka — Dhanmondi', 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=900&q=80'],
+  ['Garden Veggie Supreme', 'Vegetarian Pizzas', 'Capsicum, mushroom, onion, sweet corn & olives.', 13.99, 'Dhaka — Uttara', 'https://images.unsplash.com/photo-1585238342024-78d387f4a707?w=900&q=80'],
+  ['Pepperoni Feast', 'Meat Lovers', 'Double pepperoni, mozzarella, oregano.', 16.99, 'Dhaka — Mirpur', 'https://images.unsplash.com/photo-1628840042765-356cda07504e?w=900&q=80'],
+  ['Truffle Gourmet Melt', 'Specialty / Gourmet Pizzas', 'Truffle oil, wild mushrooms, parmesan.', 19.99, 'Dhaka — Gulshan', 'https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?w=900&q=80'],
+  ['Cheesy Garlic Bites', 'Sides & Appetizers', 'Golden bites with garlic butter dip.', 6.99, 'Dhaka — Dhanmondi', 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=900&q=80'],
+  ['Choco Lava Cake', 'Beverages & Desserts', 'Warm chocolate lava cake + coke combo.', 8.99, 'Dhaka — Mirpur', 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=900&q=80'],
 ];
-for (const [itemName, category, description, price, location] of items) {
+for (const [itemName, category, description, price, location, image] of items) {
   const r = await fetch(`${BASE}/api/vendor/menu`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
-    body: JSON.stringify({ itemName, category, description, price, location, image: IMG }),
+    body: JSON.stringify({ itemName, category, description, price, location, image }),
   });
   console.log(itemName, r.status);
 }
