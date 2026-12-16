@@ -197,8 +197,13 @@ app.post('/api/vendor/menu', requireRole('vendor'), async (req, res) => {
   const db = await getDb();
   const errs = validateMenu(req.body); if (errs.length) return fail(res, 400, errs.join(' '));
   const images = req.body.images?.length ? req.body.images : [req.body.image];
-  // Free-plan rule (PizzaHub spec): only FREE_LIMIT items may be *active/approved*; Premium = unlimited.
-  // Creation itself is allowed (item starts Pending) so the approval workflow stays intact.
+  // Free-plan hard cap: a non-Premium vendor may create at most FREE_LIMIT (3) items in total —
+  // pending ones included — so they cannot queue unlimited items awaiting approval. Premium = unlimited.
+  const isPremium = req.user.premium === true || req.user.subscriptionPlan === 'premium';
+  if (!isPremium) {
+    const count = await db.collection('menuItems').countDocuments({ vendorId: String(req.user._id) });
+    if (count >= FREE_LIMIT) return fail(res, 403, `Free plan limit reached: you already have ${FREE_LIMIT} menu items. Upgrade to Premium to add unlimited items.`);
+  }
   const doc = {
     vendorId: String(req.user._id), itemName: req.body.itemName.trim(), category: req.body.category,
     description: req.body.description.trim(), price: Number(req.body.price), location: req.body.location.trim(),
