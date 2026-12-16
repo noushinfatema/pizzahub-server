@@ -1,5 +1,4 @@
-// Demo seed: run `npm run seed` while the server is running (PORT env / .env).
-// Creates demo vendor + approved menu items via the real APIs. Admin is NOT seeded — promote manually (see README).
+
 import 'dotenv/config';
 const BASE = `http://localhost:${process.env.PORT || 8000}`;
 async function signup(path, body) {
