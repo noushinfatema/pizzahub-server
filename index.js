@@ -180,7 +180,6 @@ app.patch('/api/me', requireAuth, async (req, res) => {
   ok(res, sanitizeUser(fresh));
 });
 
-// ---------- Vendor menu CRUD ----------
 function validateMenu(body, partial = false) {
   const errs = [];
   const req = (k) => !partial || k in body;
@@ -320,7 +319,7 @@ app.patch('/api/vendor/orders/:id/status', requireRole('vendor'), async (req, re
   ok(res, await enrichOrder(db, { ...o, status }));
 });
 
-// ---------- Stats ----------
+
 app.get('/api/customer/stats', requireRole('customer'), async (req, res) => {
   const db = await getDb();
   const all = await db.collection('orders').find({ customerId: String(req.user._id) }).toArray();
