@@ -196,8 +196,7 @@ app.post('/api/vendor/menu', requireRole('vendor'), async (req, res) => {
   const db = await getDb();
   const errs = validateMenu(req.body); if (errs.length) return fail(res, 400, errs.join(' '));
   const images = req.body.images?.length ? req.body.images : [req.body.image];
-  // Free-plan hard cap: a non-Premium vendor may create at most FREE_LIMIT (3) items in total —
-  // pending ones included — so they cannot queue unlimited items awaiting approval. Premium = unlimited.
+
   const isPremium = req.user.premium === true || req.user.subscriptionPlan === 'premium';
   if (!isPremium) {
     const count = await db.collection('menuItems').countDocuments({ vendorId: String(req.user._id) });
@@ -234,7 +233,7 @@ app.put('/api/vendor/menu/:id', requireRole('vendor'), async (req, res) => {
   const images = req.body.images?.length ? req.body.images : (req.body.image ? [req.body.image] : null);
   if (images) { upd.images = images; upd.image = images[0]; }
   if (typeof req.body.isActive === 'boolean') upd.isActive = req.body.isActive;
-  // Editing an approved item's content sends it back for re-approval
+  
   const contentChanged = ['itemName', 'category', 'description', 'price', 'location', 'image', 'images'].some(k => k in req.body);
   if (existing.status === 'approved' && contentChanged) upd.status = 'pending';
   await db.collection('menuItems').updateOne({ _id: existing._id }, { $set: upd });
@@ -253,7 +252,6 @@ app.delete('/api/vendor/menu/:id', requireRole('vendor'), async (req, res) => {
   ok(res, { deleted: true });
 });
 
-// ---------- Orders ----------
 async function enrichOrder(db, o) {
   const [item, customer, vendor] = await Promise.all([
     db.collection('menuItems').findOne({ _id: oid(o.itemId) }),
@@ -340,7 +338,6 @@ app.get('/api/vendor/stats', requireRole('vendor'), async (req, res) => {
   });
 });
 
-// ---------- Admin ----------
 app.get('/api/admin/stats', requireRole('admin'), async (req, res) => {
   const db = await getDb();
   const [users, items, orders, txns] = await Promise.all([
@@ -458,7 +455,7 @@ app.post('/api/stripe/verify-payment', requireRole('vendor'), async (req, res) =
     const sessionId = req.body.sessionId || req.body.session_id;
     if (!sessionId) return fail(res, 400, 'sessionId is required.');
     const db = await getDb();
-    // Idempotency: a recorded session returns success without duplicating.
+   
     const existing = await db.collection('transactions').findOne({ stripeSessionId: sessionId });
     if (existing) {
       await uploadAndActivate(db, req.user);
@@ -472,7 +469,7 @@ app.post('/api/stripe/verify-payment', requireRole('vendor'), async (req, res) =
     const line = session.line_items?.data?.[0];
     if (!line || line.price?.id !== PRICE_ID || line.quantity !== 1) return fail(res, 400, 'Price/quantity mismatch.');
     if (!session.amount_total || session.amount_total <= 0) return fail(res, 400, 'Invalid amount.');
-    // Verified against Stripe server-side — the ONLY path that activates Premium.
+   
     const txn = {
       vendorId: String(req.user._id), userId: String(req.user._id), email: req.user.email,
       plan: 'premium', amount: session.amount_total / 100, amountCents: session.amount_total,
@@ -482,7 +479,7 @@ app.post('/api/stripe/verify-payment', requireRole('vendor'), async (req, res) =
       createdAt: now(), verifiedAt: now(),
     };
     try { await db.collection('transactions').insertOne(txn); }
-    catch (e) { if (e.code !== 11000) throw e; /* concurrent duplicate: unique index won */ }
+    catch (e) { if (e.code !== 11000) throw e; 
     await uploadAndActivate(db, req.user);
     ok(res, { premium: true, alreadyVerified: !!existing, transaction: { ...txn, _id: String(txn._id || '') } });
   } catch (e) { console.error('Stripe verify:', e.message); fail(res, 502, e.message || 'Payment verification failed.'); }
@@ -493,7 +490,7 @@ app.get('/api/stripe/payment-status', requireRole('vendor'), async (req, res) =>
   ok(res, { premium: !!req.user.premium, subscriptionPlan: req.user.subscriptionPlan || 'free', payments: txns.map(t => ({ ...t, _id: String(t._id) })) });
 });
 
-// 404 + error handler
+
 app.use((req, res) => fail(res, 404, `Route not found: ${req.method} ${req.path}`));
 app.use((err, req, res, next) => { console.error(err); fail(res, err.status || 500, err.message || 'Server error'); });
 
