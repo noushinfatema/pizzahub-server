@@ -494,15 +494,20 @@ app.get('/api/stripe/payment-status', requireRole('vendor'), async (req, res) =>
 app.use((req, res) => fail(res, 404, `Route not found: ${req.method} ${req.path}`));
 app.use((err, req, res, next) => { console.error(err); fail(res, err.status || 500, err.message || 'Server error'); });
 
-async function start() {
-  const db = await getDb();
-  await Promise.all([
-    db.collection('transactions').createIndex({ stripeSessionId: 1 }, { unique: true, sparse: true }),
-    db.collection('menuItems').createIndex({ status: 1, category: 1, createdAt: -1 }),
-    db.collection('orders').createIndex({ customerId: 1, itemId: 1, deliveryDate: 1, status: 1 }),
-    db.collection('orders').createIndex({ vendorId: 1, status: 1, createdAt: -1 }),
-  ]).catch(e => console.warn('index warn', e.message));
-  app.listen(port, () => console.log(`PizzaHub server listening on ${port}`));
+// Only start the HTTP server locally — Vercel uses `export default app`
+if (!process.env.VERCEL) {
+  async function start() {
+    const db = await getDb();
+    await Promise.all([
+      db.collection('transactions').createIndex({ stripeSessionId: 1 }, { unique: true, sparse: true }),
+      db.collection('menuItems').createIndex({ status: 1, category: 1, createdAt: -1 }),
+      db.collection('orders').createIndex({ customerId: 1, itemId: 1, deliveryDate: 1, status: 1 }),
+      db.collection('orders').createIndex({ vendorId: 1, status: 1, createdAt: -1 }),
+    ]).catch(e => console.warn('index warn', e.message));
+    app.listen(port, () => console.log(`PizzaHub server listening on ${port}`));
+  }
+  start().catch(e => { console.error(e); process.exit(1); });
 }
-start().catch(e => { console.error(e); process.exit(1); });
+
 export default app;
+
