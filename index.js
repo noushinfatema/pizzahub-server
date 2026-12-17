@@ -479,7 +479,7 @@ app.post('/api/stripe/verify-payment', requireRole('vendor'), async (req, res) =
       createdAt: now(), verifiedAt: now(),
     };
     try { await db.collection('transactions').insertOne(txn); }
-    catch (e) { if (e.code !== 11000) throw e; 
+    catch (e) { if (e.code !== 11000) throw e; /* concurrent duplicate: unique index won */ }
     await uploadAndActivate(db, req.user);
     ok(res, { premium: true, alreadyVerified: !!existing, transaction: { ...txn, _id: String(txn._id || '') } });
   } catch (e) { console.error('Stripe verify:', e.message); fail(res, 502, e.message || 'Payment verification failed.'); }
