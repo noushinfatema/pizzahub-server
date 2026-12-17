@@ -505,3 +505,4 @@ async function start() {
   app.listen(port, () => console.log(`PizzaHub server listening on ${port}`));
 }
 start().catch(e => { console.error(e); process.exit(1); });
+export default app;
