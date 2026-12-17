@@ -11,7 +11,7 @@ import { auth } from './lib/auth.js';
 
 const app = express();
 const port = process.env.PORT || 8000;
-const CLIENT_URLS = (process.env.CLIENT_URL || 'http://localhost:3000').split(',').map(s => s.trim()).filter(Boolean);
+const CLIENT_URLS = (process.env.CLIENT_URL).split(',').map(s => s.trim()).filter(Boolean);
 const PRICE_ID = process.env.STRIPE_PRICE_ID || 'price_1UmxjI1hGHTetoPDumuvecUD';
 const FREE_LIMIT = 3;
 
