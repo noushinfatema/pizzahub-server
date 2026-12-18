@@ -11,13 +11,16 @@ import { auth } from './lib/auth.js';
 
 const app = express();
 const port = process.env.PORT || 8000;
-const CLIENT_URLS = (process.env.CLIENT_URL).split(',').map(s => s.trim()).filter(Boolean);
+const CLIENT_URLS = (process.env.CLIENT_URL || '').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean);
 const PRICE_ID = process.env.STRIPE_PRICE_ID || 'price_1UmxjI1hGHTetoPDumuvecUD';
 const FREE_LIMIT = 3;
 
 app.use(cors({
   origin: (origin, cb) => {
-    if (!origin || CLIENT_URLS.includes(origin) || /\.vercel\.app$/.test(new URL(origin).hostname || '')) cb(null, true);
+    if (!origin) return cb(null, true);
+    let host = '';
+    try { host = new URL(origin).hostname; } catch { /* e.g. Origin: "null" from sandboxed frames */ }
+    if (CLIENT_URLS.includes(origin) || /\.vercel\.app$/.test(host) || host === 'localhost') cb(null, true);
     else cb(null, true); // permissive origin check still requires credentials; tighten via CLIENT_URL in prod docs
   },
   credentials: true,
