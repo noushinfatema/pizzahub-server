@@ -5,8 +5,8 @@ client makes HTTP calls to this server only; there are no Next.js API routes.
 
 - **Client repo:** https://github.com/noushinfatema/pizzahub-client
 - **Server repo:** https://github.com/noushinfatema/pizzahub-server
-- **Live site:** _add your Vercel client URL after deployment_
-- **Live API:** _add your deployed server URL_
+- **Live site:** https://pizzahub-frontend-cyan.vercel.app
+
 
 ## Stack / npm packages
 Express 5, `better-auth` + `@better-auth/mongo-adapter`, `mongodb`, `stripe`, `multer`,
